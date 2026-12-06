@@ -147,6 +147,10 @@ function clearVotoFeedback() {
   el.textContent = "";
 }
 
+function vistaTelemovel() {
+  return window.matchMedia("(max-width: 640px)").matches;
+}
+
 function renderRow(m) {
   const cols = numColunasVoto();
   const votos = votacao.votos[m].slice(0, cols);
@@ -155,27 +159,50 @@ function renderRow(m) {
   const foraDesempate = desempate && !participaDesempate(m);
   const naoVai = !!votacao.naoVouJogar[m] && !votouAlgo;
   const semVoto = !naoVai && ((votacao.validado && !votouAlgo) || foraDesempate);
+  const disabled = votacao.validado ? "disabled" : "";
+
+  let botaoHtml = "";
+  if (!desempate && !votacao.validado && !votouAlgo) {
+    botaoHtml = naoVai
+      ? `<button type="button" class="small success toggle-jogar-btn" data-membro="${escapeHtml(m)}">Vou jogar${CHECK_ICON}</button>`
+      : `<button type="button" class="small danger toggle-jogar-btn" data-membro="${escapeHtml(m)}">Não vou jogar${X_ICON}</button>`;
+  }
+  const membroHtml = `<span class="member-cell">${avatarSvg(getAvatarId(m), 26)}<span>${escapeHtml(m)}</span></span>`;
+
+  if (vistaTelemovel()) {
+    const estado = naoVai ? `<span class="hint">Não vai jogar</span>` : semVoto ? `<span class="hint">Não votou</span>` : "";
+    const jogos = (naoVai || semVoto) ? "" : `
+      <div class="vm-games" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr))">
+        ${votos.map((v, i) => `
+          <label class="vm-game">
+            <span class="vm-lbl">${desempate ? "Jogo (desempate)" : `Jogo ${i + 1}`}</span>
+            <select data-membro="${escapeHtml(m)}" data-idx="${i}" ${disabled}>${gameOptionsHtml(v)}</select>
+          </label>
+        `).join("")}
+      </div>`;
+    return `
+      <tr data-membro="${escapeHtml(m)}">
+        <td class="vm-cell">
+          <div class="vm-head">${membroHtml}<span class="vm-right">${estado}${botaoHtml}</span></div>
+          ${jogos}
+        </td>
+      </tr>
+    `;
+  }
 
   const gamesCellsHtml = naoVai
     ? `<td colspan="${cols}" class="text-center"><span class="hint">Não vai jogar esta semana</span></td>`
     : semVoto
       ? `<td colspan="${cols}" class="text-center"><span class="hint">Não votou</span></td>`
       : votos.map((v, i) => `
-        <td><select data-membro="${escapeHtml(m)}" data-idx="${i}" ${votacao.validado ? "disabled" : ""}>${gameOptionsHtml(v)}</select></td>
+        <td><select data-membro="${escapeHtml(m)}" data-idx="${i}" ${disabled}>${gameOptionsHtml(v)}</select></td>
       `).join("");
-
-  let actionCellHtml = "<td></td>";
-  if (!desempate && !votacao.validado && !votouAlgo) {
-    actionCellHtml = naoVai
-      ? `<td class="text-center"><button type="button" class="small success toggle-jogar-btn" data-membro="${escapeHtml(m)}">Vou jogar${CHECK_ICON}</button></td>`
-      : `<td class="text-center"><button type="button" class="small danger toggle-jogar-btn" data-membro="${escapeHtml(m)}">Não vou jogar${X_ICON}</button></td>`;
-  }
 
   return `
     <tr data-membro="${escapeHtml(m)}">
-      <td><span class="member-cell">${avatarSvg(getAvatarId(m), 26)}<span>${escapeHtml(m)}</span></span></td>
+      <td>${membroHtml}</td>
       ${gamesCellsHtml}
-      ${actionCellHtml}
+      <td class="text-center">${botaoHtml}</td>
     </tr>
   `;
 }
@@ -200,7 +227,7 @@ function render() {
   ensureVotosStructure();
 
   const head = document.getElementById("votacao-head");
-  head.innerHTML = `<th>Membro</th>` +
+  head.innerHTML = vistaTelemovel() ? "" : `<th>Membro</th>` +
     Array.from({ length: numColunasVoto() }).map((_, i) => `<th>${emDesempate() ? "Jogo (desempate)" : `Jogo ${i + 1}`}</th>`).join("") +
     `<th></th>`;
 
@@ -445,3 +472,4 @@ render();
 renderHistory();
 syncCardWidths();
 window.addEventListener("resize", syncCardWidths);
+window.matchMedia("(max-width: 640px)").addEventListener("change", () => { render(); syncCardWidths(); });

@@ -1249,3 +1249,19 @@ body.has-season-player { padding-bottom: 64px; }
 .avatar-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .avatar-option.taken { filter: grayscale(1); opacity: 0.35; cursor: not-allowed; }
 .avatar-option.taken:hover { border-color: transparent; }
+
+@media (max-width: 640px) {
+  .card-fit:has(#votacao-table),
+  .votacao-wrap,
+  .votacao-wrap .table-scroll { width: 100%; }
+  #votacao-table { width: 100%; min-width: 0; }
+  #votacao-table td.vm-cell { padding: 10px 6px; }
+  .vm-head { display: flex; align-items: center; gap: 8px; }
+  .vm-head .member-cell { flex: 1; font-weight: 600; }
+  .vm-right { display: flex; align-items: center; gap: 8px; }
+  .vm-games { display: grid; gap: 8px; margin-top: 8px; }
+  .vm-game { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .vm-lbl { font-size: 0.72rem; color: var(--text-dim); }
+  #votacao-table .vm-game select { width: 100%; margin: 0; }
+}
+.login-card .login-error { margin-bottom: 12px; }
