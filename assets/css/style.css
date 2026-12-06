@@ -331,7 +331,8 @@ button.primary:hover { background: var(--accent-dark); }
 #add-col-nao-jogados-btn.primary,
 #add-col-wishlist-btn.primary,
 #add-col-eventos-btn.primary,
-#add-col-links-btn.primary {
+#add-col-links-btn.primary,
+#aplicar-dia-btn.primary {
   background: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)), var(--good);
   border-color: var(--good);
 }
@@ -345,7 +346,8 @@ button.primary:hover { background: var(--accent-dark); }
 #add-col-nao-jogados-btn.primary:hover,
 #add-col-wishlist-btn.primary:hover,
 #add-col-eventos-btn.primary:hover,
-#add-col-links-btn.primary:hover {
+#add-col-links-btn.primary:hover,
+#aplicar-dia-btn.primary:hover {
   background: linear-gradient(rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.34)), var(--good);
 }
 
@@ -503,12 +505,36 @@ table input[type="text"], table input[type="date"], table select, table textarea
    que os slots sejam reduzidos para 1; com 3+ jogos cresce normalmente. */
 #votacao-table { width: auto; min-width: 600px; }
 #votacao-table select { width: 216px; min-width: 0; display: block; margin: 0 auto; }
-#votacao-dia-table { width: auto; min-width: 320px; table-layout: fixed; }
-#votacao-dia-table th, #votacao-dia-table td { text-align: center; padding: 12px 10px; font-size: 0.95rem; }
-#votacao-dia-table th:first-child, #votacao-dia-table td:first-child { text-align: left; }
-#votacao-dia-table input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; }
-#votacao-dia-table tfoot td { font-weight: 700; padding: 12px 10px; }
-#votacao-dia-table tfoot td.dia-total-max { background: var(--good); color: #08221a; border-radius: 4px; }
+/* Votação do Dia de Jogo: resumo de totais + bloco por membro com 5 botões */
+.vd-page { max-width: 760px; margin: 0 auto; }
+.vd-totais { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.vd-total { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px; }
+.vd-total-dia { font-size: 0.8rem; color: var(--text-dim); }
+.vd-total-n { font-size: 1.4rem; font-weight: 700; }
+.vd-total.max { background: var(--good); border-color: var(--good); color: #08221a; }
+.vd-total.max .vd-total-dia { color: #08221a; font-weight: 600; }
+.vd-dia-curto { display: none; }
+.vd-membros { display: flex; flex-direction: column; }
+.vd-membro { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.vd-membro:first-child { padding-top: 0; }
+.vd-membro:last-child { border-bottom: 0; padding-bottom: 0; }
+.vd-nome { flex: 0 0 170px; min-width: 0; font-weight: 600; }
+.vd-nome > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.vd-dias { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.vd-dias button.vd-dia { padding: 10px 4px; min-height: 42px; text-align: center; color: var(--text-dim); font-size: 0.85rem; }
+.vd-dias button.vd-dia.ativo { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+#resultado-dia-box #aplicar-dia-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+#resultado-dia-box .actions-row #aplicar-dia-btn { padding: 10px 18px; }
+@media (max-width: 640px) {
+  .vd-dia-full { display: none; }
+  .vd-dia-curto { display: inline; }
+  .vd-membro { flex-direction: column; align-items: stretch; gap: 8px; }
+  .vd-nome { flex: none; }
+  .vd-dias button.vd-dia { min-height: 46px; font-size: 0.9rem; }
+  .vd-total-n { font-size: 1.25rem; }
+  #resultado-dia-box .inline-form { flex-direction: column; align-items: stretch; }
+  #resultado-dia-box .inline-form > * { width: 100%; }
+}
 .table-scroll-fit { width: fit-content; max-width: 100%; margin: 0 auto; }
 
 .votacao-wrap { width: fit-content; max-width: 100%; margin: 0 auto; }
@@ -1265,3 +1291,20 @@ body.has-season-player { padding-bottom: 64px; }
   #votacao-table .vm-game select { width: 100%; margin: 0; }
 }
 .login-card .login-error { margin-bottom: 12px; }
+
+#historico-list .remove-historico-btn.danger {
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--border));
+  color: var(--bad);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+#historico-list .remove-historico-btn.danger:hover {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+  filter: none;
+}
+
+button.orange { background: #e8772e; border-color: #e8772e; color: #fff; }
+button.orange:hover { background: #c9621f; border-color: #c9621f; }
