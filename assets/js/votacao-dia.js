@@ -37,27 +37,7 @@ function computeTotals() {
   return DIAS.map((_, i) => membros.reduce((soma, m) => soma + (votacaoDia.voto[m][i] ? 1 : 0), 0));
 }
 
-function renderHead() {
-  const table = document.getElementById("votacao-dia-table");
-  let colgroup = table.querySelector("colgroup");
-  if (!colgroup) {
-    colgroup = document.createElement("colgroup");
-    table.insertBefore(colgroup, table.firstChild);
-  }
-  colgroup.innerHTML = `<col style="width:170px">` +
-    DIAS.map(() => `<col style="width:150px">`).join("");
-
-  document.getElementById("votacao-dia-head").innerHTML = `<th>Membro</th>` +
-    DIAS_LABEL.map(nome => `<th>${escapeHtml(nome)}-Feira</th>`).join("");
-}
-
-function syncTableWidth() {
-  const table = document.getElementById("votacao-dia-table");
-  const cols = table.querySelectorAll("colgroup col");
-  let total = 0;
-  cols.forEach(col => { total += parseFloat(col.style.width) || 0; });
-  if (total > 0) table.style.width = total + "px";
-}
+const DIAS_CURTO = ["Seg", "Ter", "Qua", "Qui", "Sex"];
 
 function render() {
   ensureVotoStructure();
@@ -66,23 +46,30 @@ function render() {
   document.getElementById("horario-label").innerHTML =
     horario ? `<strong>Horário:</strong> ${escapeHtml(horario)}` : "";
 
-  renderHead();
+  const lista = document.getElementById("vd-membros");
+  if (!membros.length) {
+    lista.innerHTML = `<p class="hint" style="margin:0">Ainda não há membros. Adiciona-os no Backoffice.</p>`;
+  } else {
+    lista.innerHTML = membros.map(m => `
+      <div class="vd-membro">
+        <span class="member-cell vd-nome">${avatarSvg(getAvatarId(m), 28)}<span>${escapeHtml(m)}</span></span>
+        <div class="vd-dias">
+          ${DIAS.map((_, i) => {
+            const on = !!votacaoDia.voto[m][i];
+            return `<button type="button" class="vd-dia${on ? " ativo" : ""}" data-membro="${escapeHtml(m)}" data-idx="${i}" aria-pressed="${on}" title="${escapeHtml(DIAS_LABEL[i])}-Feira"><span class="vd-dia-full">${escapeHtml(DIAS_LABEL[i])}</span><span class="vd-dia-curto">${escapeHtml(DIAS_CURTO[i])}</span></button>`;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
 
-  const body = document.getElementById("votacao-dia-body");
-  body.innerHTML = membros.map(m => `
-    <tr data-membro="${escapeHtml(m)}">
-      <td>${escapeHtml(m)}</td>
-      ${DIAS.map((_, i) => `
-        <td class="text-center"><input type="checkbox" data-membro="${escapeHtml(m)}" data-idx="${i}" ${votacaoDia.voto[m][i] ? "checked" : ""}></td>
-      `).join("")}
-    </tr>
-  `).join("");
-
-  body.querySelectorAll("input[type=checkbox]").forEach(cb => {
-    cb.addEventListener("change", () => {
-      const m = cb.dataset.membro, i = Number(cb.dataset.idx);
-      const marcado = cb.checked;
+  lista.querySelectorAll("button.vd-dia").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.dataset.membro, i = Number(btn.dataset.idx);
+      const marcado = !votacaoDia.voto[m][i];
       votacaoDia.voto[m][i] = marcado;
+      btn.classList.toggle("ativo", marcado);
+      btn.setAttribute("aria-pressed", String(marcado));
       saveStoreMerged("votacaoDia", votacaoDia, remoto => {
         if (!remoto.voto) remoto.voto = {};
         if (!Array.isArray(remoto.voto[m])) remoto.voto[m] = [];
@@ -94,7 +81,6 @@ function render() {
     });
   });
 
-  syncTableWidth();
   renderTotals();
   renderResultadoDia();
 }
@@ -102,9 +88,12 @@ function render() {
 function renderTotals() {
   const totals = computeTotals();
   const max = Math.max(...totals, 0);
-  const row = document.getElementById("votacao-dia-total");
-  row.innerHTML = `<td>Total</td>` +
-    totals.map(n => `<td class="text-center dia-total${n === max && max > 0 ? " dia-total-max" : ""}">${n}</td>`).join("");
+  document.getElementById("vd-totais").innerHTML = totals.map((n, i) => `
+    <div class="vd-total${n === max && max > 0 ? " max" : ""}">
+      <span class="vd-total-dia"><span class="vd-dia-full">${escapeHtml(DIAS_LABEL[i])}</span><span class="vd-dia-curto">${escapeHtml(DIAS_CURTO[i])}</span></span>
+      <span class="vd-total-n">${n}</span>
+    </div>
+  `).join("");
 }
 
 function reiniciarVotacaoDia() {
@@ -142,7 +131,6 @@ function renderResultadoDia() {
     return;
   }
   card.style.display = "";
-  if (typeof syncCardWidths === "function") setTimeout(syncCardWidths, 0);
 
   const empatados = DIAS.map((_, i) => ({ i, n: totals[i] })).filter(x => x.n === max);
 
@@ -182,15 +170,4 @@ function renderResultadoDia() {
   ligarBotaoReiniciar();
 }
 
-function syncCardWidths() {
-  const master = document.querySelector(".card-fit");
-  if (!master) return;
-  const w = master.getBoundingClientRect().width;
-  document.querySelectorAll(".card-sync").forEach(el => {
-    el.style.width = w + "px";
-  });
-}
-
 render();
-syncCardWidths();
-window.addEventListener("resize", syncCardWidths);

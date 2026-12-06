@@ -38,10 +38,11 @@ function atualizarBotaoSyncToggle() {
   btn.classList.toggle("danger", !isCloudSyncPaused());
 }
 atualizarBotaoSyncToggle();
-document.getElementById("export-backup-btn").innerHTML = `Exportar Backup${SAVE_ICON}`;
+document.getElementById("export-backup-btn").innerHTML = `Exportar Backup${EXPORT_ICON}`;
 document.getElementById("import-backup-btn").innerHTML = `Importar Backup${IMPORT_ICON}`;
 document.getElementById("force-unlock-votacao-btn").innerHTML = `Forçar Desbloqueio da Votação${UNLOCK_ICON}`;
 document.getElementById("clear-votacao-atual-btn").innerHTML = `Reiniciar Votação Atual${ROTATE_ICON}`;
+document.getElementById("reset-votacao-dia-btn").innerHTML = `Reiniciar Votação do Dia${ROTATE_ICON}`;
 
 function atualizarEstadoLigacao() {
   const dot = document.getElementById("sync-status-dot");
@@ -647,4 +648,15 @@ document.querySelectorAll(".settings-nav-btn").forEach(btn => {
     if (panel) panel.hidden = false;
     syncPasswordFieldWidths();
   });
+});
+
+document.getElementById("reset-votacao-dia-btn").addEventListener("click", () => {
+  if (!confirm("Reiniciar a Votação do Dia de Jogo? Todos os dias marcados por todos os membros são apagados. O dia da semana já aplicado não é alterado.")) return;
+  const votacaoDia = loadStore("votacaoDia");
+  const voto = votacaoDia.voto || {};
+  Object.keys(voto).forEach(m => { voto[m] = (voto[m] || []).map(() => false); });
+  votacaoDia.voto = voto;
+  votacaoDia.aplicado = false;
+  saveStore("votacaoDia", votacaoDia);
+  document.getElementById("reset-votacao-dia-msg").textContent = "Votação do Dia de Jogo reiniciada.";
 });

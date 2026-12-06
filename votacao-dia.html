@@ -14,19 +14,13 @@
   <p class="subtitle">Marca todos os dias (de segunda a sexta) em que consegues jogar. Podes marcar vários dias, até todos. <strong>Fica guardado automaticamente</strong> assim que marcas ou desmarcas.</p>
   <p class="subtitle" id="horario-label" style="margin-top:-6px"></p>
 
-  <div class="card card-fit">
-    <div class="table-scroll">
-      <table id="votacao-dia-table">
-        <thead><tr id="votacao-dia-head"></tr></thead>
-        <tbody id="votacao-dia-body"></tbody>
-        <tfoot><tr id="votacao-dia-total"></tr></tfoot>
-      </table>
+  <div class="vd-page">
+    <div class="card"><h2 style="margin-top:0">Total de Votos por Dia</h2><div class="vd-totais" id="vd-totais"></div></div>
+    <div class="card"><div class="vd-membros" id="vd-membros"></div></div>
+    <div class="card" id="resultado-dia-card" style="display:none">
+      <h2 style="margin-top:0">Dia com Mais Votos</h2>
+      <div id="resultado-dia-box"></div>
     </div>
-  </div>
-
-  <div class="card card-sync" id="resultado-dia-card" style="display:none">
-    <h2 style="margin-top:0">Dia com Mais Votos</h2>
-    <div id="resultado-dia-box"></div>
   </div>
 </main>
 
@@ -34,6 +28,6 @@
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script><script src="assets/js/firebase-config.js"></script>
 <script src="assets/js/common.js?v=37"></script>
-<script src="assets/js/votacao-dia.js?v=9"></script>
+<script src="assets/js/votacao-dia.js?v=10"></script>
 </body>
 </html>
