@@ -1225,15 +1225,16 @@ body.has-season-player { padding-bottom: 64px; }
 #horario-jogo-input { width: 95px; }
 
 .password-form input[type="password"],
-#dia-jogo-select {
+#dia-jogo-select,
+#dia-extra-select {
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 8px 10px;
 }
-#dia-jogo-select { cursor: pointer; min-width: 160px; }
-#dia-jogo-select option { background: var(--card); color: var(--text); }
+#dia-jogo-select, #dia-extra-select { cursor: pointer; min-width: 160px; }
+#dia-jogo-select option, #dia-extra-select option { background: var(--card); color: var(--text); }
 
 .member-view-select,
 #desempate-select {
@@ -1308,3 +1309,19 @@ body.has-season-player { padding-bottom: 64px; }
 
 button.orange { background: #e8772e; border-color: #e8772e; color: #fff; }
 button.orange:hover { background: #c9621f; border-color: #c9621f; }
+
+/* Votação Semanal: dia extra (coluna/botão por membro + cartão de resumo) */
+#votacao-table th.col-extra { white-space: nowrap; }
+button.dia-extra-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 8px; background: transparent; border: 1px dashed var(--accent); color: var(--accent); font-weight: 600; }
+button.dia-extra-btn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+button.dia-extra-btn.ativo { background: var(--accent); border-style: solid; color: #fff; }
+button.dia-extra-btn.ativo:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.dx-box { width: 16px; height: 16px; border: 2px solid currentColor; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.dx-box svg { width: 11px; height: 11px; }
+.vm-extra { text-align: center; margin-top: 10px; }
+.vm-extra button.dia-extra-btn { padding: 8px 12px; }
+.dia-extra-card { border-color: var(--accent); }
+.dia-extra-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.dia-extra-head h3 { margin: 0 6px 0 0; font-size: 1rem; }
+.dia-extra-head .hint { margin: 0; }
+.dia-extra-chip { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text); font-size: 0.8rem; }

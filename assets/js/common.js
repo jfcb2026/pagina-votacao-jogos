@@ -55,6 +55,7 @@ const DEFAULT_DATA = {
   votacaoDia: { voto: {}, aplicado: false },
   horarioJogo: "21h",
   diaSemanaJogo: 4,
+  diaExtraJogo: -1,
   tema: "midnight",
   temaSazonal: "nenhum",
   musicaSazonal: "nenhuma",
@@ -193,7 +194,7 @@ function emptyStore(name, emptyValue) {
 const CLOUD_SYNC_KEYS = [
   "membros", "jogosHabituais", "jogosNaoJogados", "wishlist", "eventos", "links",
   "colunasHabituais", "colunasNaoJogados", "colunasWishlist", "colunasEventos", "colunasLinks",
-  "votacaoSemanal", "historicoVencedores", "votacaoDia", "diaSemanaJogo", "horarioJogo",
+  "votacaoSemanal", "historicoVencedores", "votacaoDia", "diaSemanaJogo", "diaExtraJogo", "horarioJogo",
   "nomeSite", "passwordOverride", "temaSazonal", "musicaSazonal", "avatares",
 ];
 

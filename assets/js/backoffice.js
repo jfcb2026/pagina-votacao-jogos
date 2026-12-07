@@ -305,9 +305,31 @@ function renderDiaJogo() {
 document.getElementById("dia-jogo-select").addEventListener("change", e => {
   diaSemanaJogo = Number(e.target.value);
   saveStore("diaSemanaJogo", diaSemanaJogo);
+  if (diaExtraJogo === diaSemanaJogo) {
+    diaExtraJogo = -1;
+    saveStore("diaExtraJogo", diaExtraJogo);
+  }
+  renderDiaExtra();
 });
 
 renderDiaJogo();
+
+let diaExtraJogo = Number(loadStore("diaExtraJogo"));
+if (!Number.isInteger(diaExtraJogo)) diaExtraJogo = -1;
+
+function renderDiaExtra() {
+  const select = document.getElementById("dia-extra-select");
+  select.innerHTML = `<option value="-1" ${diaExtraJogo === -1 ? "selected" : ""}>Nenhum</option>` +
+    WEEKDAY_NAMES.map((nome, i) => i === diaSemanaJogo ? "" :
+      `<option value="${i}" ${i === diaExtraJogo ? "selected" : ""}>${nome}</option>`).join("");
+}
+
+document.getElementById("dia-extra-select").addEventListener("change", e => {
+  diaExtraJogo = Number(e.target.value);
+  saveStore("diaExtraJogo", diaExtraJogo);
+});
+
+renderDiaExtra();
 
 document.getElementById("horario-jogo-input").value = loadStore("horarioJogo");
 document.getElementById("save-horario-jogo-btn").addEventListener("click", () => {

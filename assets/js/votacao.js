@@ -4,6 +4,7 @@ let membros = loadStore("membros").sort((a, b) => a.localeCompare(b, "pt"));
 let jogosHabituais = loadStore("jogosHabituais");
 let jogosNaoJogados = loadStore("jogosNaoJogados");
 let votacao = loadStore("votacaoSemanal");
+let diaExtraJogo = loadStore("diaExtraJogo");
 
 function normalizarVotacao() {
   if (typeof votacao.validado !== "boolean") votacao.validado = false;
@@ -11,6 +12,7 @@ function normalizarVotacao() {
   if (typeof votacao.vencedorSorteado === "undefined") votacao.vencedorSorteado = null;
   if (!votacao.naoVouJogar) votacao.naoVouJogar = {};
   if (typeof votacao.desempate === "undefined") votacao.desempate = null;
+  if (!votacao.diaExtra || typeof votacao.diaExtra !== "object") votacao.diaExtra = {};
 }
 
 normalizarVotacao();
@@ -20,6 +22,7 @@ function reloadFromStore() {
   jogosHabituais = loadStore("jogosHabituais");
   jogosNaoJogados = loadStore("jogosNaoJogados");
   votacao = loadStore("votacaoSemanal");
+  diaExtraJogo = loadStore("diaExtraJogo");
   normalizarVotacao();
 }
 
@@ -27,6 +30,7 @@ function persistMerged(fn) {
   saveStoreMerged("votacaoSemanal", votacao, remoto => {
     if (!remoto.votos) remoto.votos = {};
     if (!remoto.naoVouJogar) remoto.naoVouJogar = {};
+    if (!remoto.diaExtra) remoto.diaExtra = {};
     fn(remoto);
   });
 }
@@ -147,6 +151,35 @@ function clearVotoFeedback() {
   el.textContent = "";
 }
 
+function diaExtraAtivo() {
+  const d = Number(diaExtraJogo);
+  return Number.isInteger(d) && d >= 0 && d <= 6 && d !== Number(loadStore("diaSemanaJogo"));
+}
+
+const CAIXA_ICON_ON = '<span class="dx-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>';
+const CAIXA_ICON_OFF = '<span class="dx-box"></span>';
+
+function diaExtraBtnHtml(m, comTexto) {
+  const on = !!votacao.diaExtra[m];
+  return `<button type="button" class="dia-extra-btn${on ? " ativo" : ""}" data-membro="${escapeHtml(m)}" aria-pressed="${on}" title="Jogo no dia extra">${on ? CAIXA_ICON_ON : CAIXA_ICON_OFF}${comTexto ? "<span>Jogo no dia extra</span>" : ""}</button>`;
+}
+
+function renderDiaExtraCard() {
+  const card = document.getElementById("dia-extra-card");
+  if (!card) return;
+  if (!diaExtraAtivo()) { card.style.display = "none"; return; }
+  const nomes = membros.filter(m => votacao.diaExtra[m]);
+  document.getElementById("dia-extra-box").innerHTML = `
+    <div class="dia-extra-head">
+      <h3>Dia extra: ${escapeHtml(nextGameDateLabel(Number(diaExtraJogo)))}</h3>
+      ${nomes.length
+        ? `<span class="hint">${nomes.length} interessado${nomes.length === 1 ? "" : "s"}:</span>` + nomes.map(m => `<span class="dia-extra-chip">${escapeHtml(m)}</span>`).join("")
+        : `<span class="hint">Ainda ninguém marcou.</span>`}
+    </div>
+  `;
+  card.style.display = "";
+}
+
 function vistaTelemovel() {
   return window.matchMedia("(max-width: 640px)").matches;
 }
@@ -185,6 +218,7 @@ function renderRow(m) {
         <td class="vm-cell">
           <div class="vm-head">${membroHtml}<span class="vm-right">${estado}${botaoHtml}</span></div>
           ${jogos}
+          ${diaExtraAtivo() ? `<div class="vm-extra">${diaExtraBtnHtml(m, true)}</div>` : ""}
         </td>
       </tr>
     `;
@@ -203,6 +237,7 @@ function renderRow(m) {
       <td>${membroHtml}</td>
       ${gamesCellsHtml}
       <td class="text-center">${botaoHtml}</td>
+      ${diaExtraAtivo() ? `<td class="text-center col-extra">${diaExtraBtnHtml(m, false)}</td>` : ""}
     </tr>
   `;
 }
@@ -229,7 +264,7 @@ function render() {
   const head = document.getElementById("votacao-head");
   head.innerHTML = vistaTelemovel() ? "" : `<th>Membro</th>` +
     Array.from({ length: numColunasVoto() }).map((_, i) => `<th>${emDesempate() ? "Jogo (desempate)" : `Jogo ${i + 1}`}</th>`).join("") +
-    `<th></th>`;
+    `<th></th>` + (diaExtraAtivo() ? `<th class="col-extra">Jogo no dia extra</th>` : "");
 
   const body = document.getElementById("votacao-body");
   body.innerHTML = membros.map(renderRow).join("");
@@ -240,6 +275,16 @@ function render() {
       const naoVai = !votacao.naoVouJogar[m];
       votacao.naoVouJogar[m] = naoVai;
       persistMerged(remoto => { remoto.naoVouJogar[m] = naoVai; });
+      render();
+    });
+  });
+
+  body.querySelectorAll(".dia-extra-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.dataset.membro;
+      const marcado = !votacao.diaExtra[m];
+      votacao.diaExtra[m] = marcado;
+      persistMerged(remoto => { remoto.diaExtra[m] = marcado; });
       render();
     });
   });
@@ -277,6 +322,7 @@ function render() {
 
   renderResults();
   renderDesempateCard();
+  renderDiaExtraCard();
 }
 
 function currentRanking() {
@@ -443,7 +489,7 @@ document.getElementById("sortear-vencedor-btn").addEventListener("click", () => 
 });
 
 document.getElementById("reiniciar-votacao-btn").addEventListener("click", () => {
-  if (!confirm("Começar uma nova votação? O vencedor desta ronda fica guardado no histórico, os votos atuais são apagados e a tabela volta a ficar disponível para votar.")) return;
+  if (!confirm("Começar uma nova votação? O vencedor desta ronda fica guardado no histórico, os votos atuais e as marcações do dia extra são apagados e a tabela volta a ficar disponível para votar.")) return;
   votacao.validado = false;
   votacao.confirmado = false;
   votacao.vencedorSorteado = null;
@@ -455,6 +501,7 @@ document.getElementById("reiniciar-votacao-btn").addEventListener("click", () =>
   });
   votacao.desempate = null;
   votacao.historicoId = null;
+  votacao.diaExtra = {};
   persist();
   render();
 });
