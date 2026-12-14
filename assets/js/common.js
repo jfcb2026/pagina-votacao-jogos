@@ -796,6 +796,7 @@ function initColumnResize(table, storageName) {
   const saved = getSavedColWidths(storageName);
   if (saved) {
     cols.forEach((col, i) => {
+      if (i === cols.length - 1) return;
       if (saved[i]) col.style.width = saved[i] + "px";
     });
   }
@@ -818,6 +819,11 @@ function initColumnResize(table, storageName) {
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const newWidth = Math.max(50, startWidth + (clientX - startX));
       cols[i].style.width = newWidth + "px";
+      if (/px$/.test(table.style.width)) {
+        let total = 0;
+        cols.forEach(col => { total += parseFloat(col.style.width) || col.getBoundingClientRect().width; });
+        table.style.width = total + "px";
+      }
     }
 
     function onUp() {

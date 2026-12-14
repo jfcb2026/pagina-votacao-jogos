@@ -3,6 +3,7 @@ initPage("links.html");
 
 let links = loadStore("links");
 let colunas = loadStore("colunasLinks");
+let editingLink = {};
 
 function reloadFromStore() {
   links = loadStore("links");
@@ -12,6 +13,32 @@ function reloadFromStore() {
 function persist() { saveStore("links", links); }
 
 function coreCol() { return colunas.find(c => c.core) || colunas[0]; }
+
+function normalizeLinkUrl(valor) {
+  const v = (valor || "").trim();
+  if (!v) return v;
+  return /^https?:\/\//i.test(v) ? v : "https://" + v;
+}
+
+function pareceLink(valor) {
+  return /^(https?:\/\/)?[^\s]+\.[^\s]+$/i.test((valor || "").trim());
+}
+
+function renderColCell(c, item, idx) {
+  const val = item[c.id] ?? "";
+  if (c.id === "link" && !editingLink[idx] && pareceLink(val)) {
+    return `
+      <td>
+        <div class="link-cell">
+          <button type="button" class="small link-open-btn" data-idx="${idx}">Abrir Link${EXTERNAL_LINK_ICON}</button>
+          <button type="button" class="icon-btn link-edit-btn" data-idx="${idx}" title="Editar link">${EDIT_ICON}</button>
+        </div>
+      </td>
+    `;
+  }
+  const extra = c.id === "link" ? ` class="link-input" data-idx="${idx}" placeholder="Cola aqui o link"` : "";
+  return `<td><input type="text" data-field="${c.id}"${extra} value="${escapeHtml(val)}"></td>`;
+}
 
 function importHintText() {
   return     `A importação de Excel acrescenta links novos e atualiza os existentes (por "${coreCol().label}"). Usa estes cabeçalhos na 1ª linha da folha: ${colunas.map(c => c.label).join(", ")}.`;
@@ -25,10 +52,10 @@ function renderHead() {
     table.insertBefore(colgroup, table.firstChild);
   }
   colgroup.innerHTML = colunas.map(() => `<col style="width:330px">`).join("") +
-    `<col class="col-actions" style="width:150px">`;
+    `<col class="col-actions" style="width:108px">`;
 
   document.getElementById("table-head").innerHTML =
-    colunas.map(c => `<th>${escapeHtml(c.label)}</th>`).join("") +
+    colunas.map(c => `<th${c.id === "link" ? " class=\"text-center\"" : ""}>${escapeHtml(c.label)}</th>`).join("") +
     `<th class="col-actions"></th>`;
 }
 
@@ -37,7 +64,7 @@ function render() {
   const body = document.getElementById("table-body");
   body.innerHTML = links.map((l, i) => `
     <tr data-idx="${i}">
-      ${colunas.map(c => `<td><input type="text" data-field="${c.id}" value="${escapeHtml(l[c.id] ?? "")}"></td>`).join("")}
+      ${colunas.map(c => renderColCell(c, l, i)).join("")}
       <td class="col-actions">
         <button class="small danger remove-btn" data-idx="${i}">Remover${TRASH_ICON}</button>
       </td>
@@ -52,11 +79,41 @@ function render() {
     });
   });
 
+  body.querySelectorAll(".link-input").forEach(input => {
+    function sair() {
+      const idx = Number(input.dataset.idx);
+      if (pareceLink(links[idx].link)) {
+        delete editingLink[idx];
+        render();
+      }
+    }
+    input.addEventListener("blur", sair);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+  });
+
+  body.querySelectorAll(".link-open-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const url = normalizeLinkUrl(links[Number(btn.dataset.idx)].link);
+      if (url) window.open(url, "_blank", "noopener");
+    });
+  });
+
+  body.querySelectorAll(".link-edit-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      editingLink[idx] = true;
+      render();
+      const input = body.querySelector(`.link-input[data-idx="${idx}"]`);
+      if (input) input.focus();
+    });
+  });
+
   body.querySelectorAll(".remove-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.idx);
       if (!confirm(`Remover "${links[idx][coreCol().id]}"?`)) return;
       links.splice(idx, 1);
+      editingLink = {};
       persist();
       render();
     });

@@ -190,20 +190,21 @@ function renderRow(m) {
   const votouAlgo = temVotoAlgum(m);
   const desempate = emDesempate();
   const foraDesempate = desempate && !participaDesempate(m);
-  const naoVai = !!votacao.naoVouJogar[m] && !votouAlgo;
+  const soDiaExtra = !!votacao.naoVouJogar[m] && diaExtraAtivo() && !!votacao.diaExtra[m];
+  const naoVai = !!votacao.naoVouJogar[m] && !votouAlgo && !soDiaExtra;
   const semVoto = !naoVai && ((votacao.validado && !votouAlgo) || foraDesempate);
   const disabled = votacao.validado ? "disabled" : "";
 
   let botaoHtml = "";
   if (!desempate && !votacao.validado && !votouAlgo) {
-    botaoHtml = naoVai
+    botaoHtml = votacao.naoVouJogar[m]
       ? `<button type="button" class="small success toggle-jogar-btn" data-membro="${escapeHtml(m)}">Vou jogar${CHECK_ICON}</button>`
       : `<button type="button" class="small danger toggle-jogar-btn" data-membro="${escapeHtml(m)}">Não vou jogar${X_ICON}</button>`;
   }
   const membroHtml = `<span class="member-cell">${avatarSvg(getAvatarId(m), 26)}<span>${escapeHtml(m)}</span></span>`;
 
   if (vistaTelemovel()) {
-    const estado = naoVai ? `<span class="hint">Não vai jogar</span>` : semVoto ? `<span class="hint">Não votou</span>` : "";
+    const estado = naoVai ? `<span class="hint">Não vai jogar</span>` : semVoto ? `<span class="hint">Não votou</span>` : (soDiaExtra && !botaoHtml) ? `<span class="hint">Só no dia extra</span>` : "";
     const jogos = (naoVai || semVoto) ? "" : `
       <div class="vm-games" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr))">
         ${votos.map((v, i) => `
@@ -236,8 +237,8 @@ function renderRow(m) {
     <tr data-membro="${escapeHtml(m)}">
       <td>${membroHtml}</td>
       ${gamesCellsHtml}
-      <td class="text-center">${botaoHtml}</td>
       ${diaExtraAtivo() ? `<td class="text-center col-extra">${diaExtraBtnHtml(m, false)}</td>` : ""}
+      <td class="text-center">${botaoHtml || (soDiaExtra && !semVoto ? `<span class="hint">Só no dia extra</span>` : "")}</td>
     </tr>
   `;
 }
@@ -264,7 +265,7 @@ function render() {
   const head = document.getElementById("votacao-head");
   head.innerHTML = vistaTelemovel() ? "" : `<th>Membro</th>` +
     Array.from({ length: numColunasVoto() }).map((_, i) => `<th>${emDesempate() ? "Jogo (desempate)" : `Jogo ${i + 1}`}</th>`).join("") +
-    `<th></th>` + (diaExtraAtivo() ? `<th class="col-extra">Jogo no dia extra</th>` : "");
+    (diaExtraAtivo() ? `<th class="col-extra">Jogo no dia extra</th>` : "") + `<th></th>`;
 
   const body = document.getElementById("votacao-body");
   body.innerHTML = membros.map(renderRow).join("");
@@ -393,7 +394,19 @@ function renderHistory() {
     const nome = `${entry.sorteio ? "🎲" : "🏆"} ${escapeHtml(entry.vencedor)}`;
     return `<li><span class="historico-jogo">${nome}</span> <span class="historico-data">— ${dataLabel}</span></li>`;
   }).join("") || `<li class="placeholder"><span>Ainda sem histórico.</span></li>`;
+  const count = document.getElementById("historico-count");
+  if (count) count.textContent = `${ordenado.length} jogo${ordenado.length === 1 ? "" : "s"}`;
 }
+
+(function ligarHistoricoRecolhivel() {
+  const card = document.getElementById("historico-card");
+  if (!card) return;
+  const KEY = "jogosAmigosUI_historicoAberto";
+  try { card.open = localStorage.getItem(KEY) === "1"; } catch (e) { }
+  card.addEventListener("toggle", () => {
+    try { localStorage.setItem(KEY, card.open ? "1" : "0"); } catch (e) { }
+  });
+})();
 
 document.getElementById("fechar-votacao-btn").addEventListener("click", () => {
   if (!hasAnyVote()) {
