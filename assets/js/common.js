@@ -113,6 +113,23 @@ const SEASONAL_THEMES = [
       },
     ],
   },
+  {
+    id: "natal",
+    label: "Natal",
+    icon: "🎄",
+    tracks: [
+      {
+        id: "morning-frost",
+        title: "Morning Frost & Cheerful Christmas Time",
+        author: "Jonathan Shaw, Tarush Singhal e glitchart",
+        file: "assets/audio/natal/morning-frost.mp3",
+        sourceUrl: "https://opengameart.org/content/morning-frost-cheerful-christmas-time-jonathan-shaw-tarush-singhal",
+        authorUrl: "https://opengameart.org/users/glitchart",
+        license: "CC BY 3.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+      },
+    ],
+  },
 ];
 
 function getActiveSeasonalTheme() {
